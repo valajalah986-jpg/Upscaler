@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HD & 4K Photo Upscaler - by Noval Azkia</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #131b2e;
+      --surface-2: #1c2740;
+      --border: #2a3958;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #38bdf8;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 45%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 15, 25, 0.85);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .badge {
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      box-shadow: 0 2px 10px rgba(56, 189, 248, 0.25);
+    }
+
+    main {
+      flex: 1;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 880px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      height: fit-content;
+    }
+
+    .upload-box {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 22px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .upload-box:hover,
+    .upload-box.dragover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.07);
+    }
+
+    .upload-box p {
+      font-size: 0.92rem;
+      color: var(--text);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .upload-box span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .section-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .btn-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .chip {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .slider-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+    }
+
+    .slider-header span:last-child {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: none;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.2s, opacity 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #0ea5e9);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, var(--primary-hover), #0284c7);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .viewer-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 460px;
+    }
+
+    .viewer-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .zoom-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .compare-stage {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 360px;
+      background: #070a12;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px;
+      font-size: 0.92rem;
+    }
+
+    .compare-wrapper {
+      position: relative;
+      display: none;
+      max-width: 100%;
+      max-height: 70vh;
+      transform-origin: center center;
+      cursor: grab;
+    }
+
+    .compare-wrapper:active {
+      cursor: grabbing;
+    }
+
+    .compare-wrapper img {
+      display: block;
+      max-width: 100%;
+      max-height: 68vh;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .after-layer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      clip-path: inset(0 0 0 50%);
+    }
+
+    .divider-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: #fff;
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.7);
+      pointer-events: none;
+      transform: translateX(-50%);
+    }
+
+    .divider-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid #fff;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      pointer-events: none;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .ba-label {
+      position: absolute;
+      top: 10px;
+      padding: 4px 10px;
+      background: rgba(11, 15, 25, 0.75);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    .ba-before { left: 10px; }
+    .ba-after { right: 10px; }
+
+    .ba-slider-bar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .loading-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 15, 25, 0.82);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 10;
+      color: #fff;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid rgba(255, 255, 255, 0.2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .info-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    footer {
+      text-align: center;
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    footer strong {
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>HD &amp; 4K Photo Upscaler</h1>
+        <span class="badge">by Noval Azkia</span>
+      </div>
+      <span style="font-size: 0.82rem; color: var(--muted);">Proses langsung di browser &bull; Privasi aman</span>
+    </div>
+  </header>
+
+  <main>
+    <aside class="panel">
+      <label class="upload-box" id="dropZone" for="fileInput">
+        <p>Pilih Foto dari Galeri</p>
+        <span>Klik di sini atau seret foto (JPG, PNG, WEBP)</span>
+        <input type="file" id="fileInput" accept="image/*" />
+      </label>
+
+      <div>
+        <div class="section-title">Resolusi Target</div>
+        <div class="btn-group" id="scaleGroup">
+          <button type="button" class="chip" data-scale="2">2x HD</button>
+          <button type="button" class="chip" data-scale="4">4x Ultra</button>
+          <button type="button" class="chip active" data-scale="4k">4K (3840px)</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">Preset Detail</div>
+        <div class="btn-group" id="presetGroup">
+          <button type="button" class="chip active" data-preset="realistic">Realistic</button>
+          <button type="button" class="chip" data-preset="portrait">Portrait</button>
+          <button type="button" class="chip" data-preset="sharp">Tajam Max</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">Penyesuaian Manual</div>
+        <div class="slider-row">
+          <div class="slider-header"><span>Ketajaman (Sharpen)</span><span id="valSharpen">45%</span></div>
+          <input type="range" id="sharpen" min="0" max="100" value="45" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-header"><span>Kontras &amp; Detail</span><span id="valContrast">12%</span></div>
+          <input type="range" id="contrast" min="-20" max="50" value="12" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-header"><span>Kecerahan</span><span id="valBrightness">4%</span></div>
+          <input type="range" id="brightness" min="-25" max="35" value="4" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-header"><span>Saturasi Warna</span><span id="valSaturation">10%</span></div>
+          <input type="range" id="saturation" min="-30" max="50" value="10" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-header"><span>Denoise Halus</span><span id="valDenoise">15%</span></div>
+          <input type="range" id="denoise" min="0" max="100" value="15" />
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="processBtn" disabled>
+        Proses HD 4K Sekarang
+      </button>
+
+      <div class="action-row">
+        <button type="button" class="btn btn-success" id="downloadBtn" disabled>Unduh PNG</button>
+        <button type="button" class="btn btn-secondary" id="shareBtn" disabled>Bagikan</button>
+      </div>
+
+      <div class="info-note">
+        <strong>Catatan:</strong> Pemrosesan dilakukan di perangkatmu memakai algoritma <em>multi-pass upscaling</em> &amp; <em>unsharp mask</em> pada HTML5 Canvas. Foto menjadi lebih tajam dan beresolusi tinggi tanpa diunggah ke server.
+      </div>
+    </aside>
+
+    <section class="viewer-panel">
+      <div class="viewer-toolbar">
+        <div id="resInfo">Belum ada foto yang dipilih</div>
+        <div class="zoom-controls">
+          <button type="button" class="zoom-btn" id="zoomOut">−</button>
+          <span id="zoomLabel" style="min-width: 44px; text-align: center;">100%</span>
+          <button type="button" class="zoom-btn" id="zoomIn">+</button>
+          <button type="button" class="zoom-btn" id="zoomReset">Reset</button>
+        </div>
+      </div>
+
+      <div class="compare-stage" id="compareStage">
+        <div class="empty-state" id="emptyState">
+          Unggah foto dari galeri untuk melihat perbandingan <strong>Sebelum &amp; Sesudah</strong> dalam kualitas HD / 4K.
+        </div>
+
+        <div class="compare-wrapper" id="compareWrapper">
+          <img id="beforeImg" alt="Foto Sebelum" />
+          <div class="after-layer" id="afterLayer">
+            <img id="afterImg" alt="Foto Sesudah" />
+          </div>
+          <div class="divider-line" id="dividerLine"></div>
+          <div class="divider-handle" id="dividerHandle">↔</div>
+          <span class="ba-label ba-before">Sebelum</span>
+          <span class="ba-label ba-after">Sesudah HD</span>
+        </div>
+
+        <div class="loading-overlay" id="loadingOverlay">
+          <div class="spinner"></div>
+          <span id="loadingText">Memproses foto ke HD 4K...</span>
+        </div>
+      </div>
+
+      <div class="ba-slider-bar" id="baSliderBar">
+        <span>Sebelum</span>
+        <input type="range" id="compareRange" min="0" max="100" value="50" />
+        <span>Sesudah</span>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    &copy; 2026 <strong>HD &amp; 4K Photo Upscaler by Noval Azkia</strong> &mdash; Semua pemrosesan berjalan lokal di browser.
+  </footer>
+
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const dropZone = document.getElementById('dropZone');
+    const processBtn = document.getElementById('processBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const shareBtn = document.getElementById('shareBtn');
+
+    const emptyState = document.getElementById('emptyState');
+    const compareWrapper = document.getElementById('compareWrapper');
+    const beforeImg = document.getElementById('beforeImg');
+    const afterImg = document.getElementById('afterImg');
+    const afterLayer = document.getElementById('afterLayer');
+    const dividerLine = document.getElementById('dividerLine');
+    const dividerHandle = document.getElementById('dividerHandle');
+    const baSliderBar = document.getElementById('baSliderBar');
+    const compareRange = document.getElementById('compareRange');
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    const resInfo = document.getElementById('resInfo');
+
+    const sharpenEl = document.getElementById('sharpen');
+    const contrastEl = document.getElementById('contrast');
+    const brightnessEl = document.getElementById('brightness');
+    const saturationEl = document.getElementById('saturation');
+    const denoiseEl = document.getElementById('denoise');
+
+    let originalImage = null;
+    let originalUrl = '';
+    let resultBlob = null;
+    let resultUrl = '';
+    let selectedScale = '4k';
+    let zoom = 1;
+    let panX = 0;
+    let panY = 0;
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+
+    const presets = {
+      realistic: { sharpen: 45, contrast: 12, brightness: 4, saturation: 10, denoise: 15 },
+      portrait:  { sharpen: 30, contrast: 8,  brightness: 6, saturation: 6,  denoise: 35 },
+      sharp:     { sharpen: 75, contrast: 18, brightness: 2, saturation: 12, denoise: 5 }
+    };
+
+    function syncLabels() {
+      document.getElementById('valSharpen').textContent = sharpenEl.value + '%';
+      document.getElementById('valContrast').textContent = contrastEl.value + '%';
+      document.getElementById('valBrightness').textContent = brightnessEl.value + '%';
+      document.getElementById('valSaturation').textContent = saturationEl.value + '%';
+      document.getElementById('valDenoise').textContent = denoiseEl.value + '%';
+    }
+
+    [sharpenEl, contrastEl, brightnessEl, saturationEl, denoiseEl].forEach(el => {
+      el.addEventListener('input', syncLabels);
+    });
+
+    document.querySelectorAll('#scaleGroup .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#scaleGroup .chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedScale = btn.dataset.scale;
+      });
+    });
+
+    document.querySelectorAll('#presetGroup .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#presetGroup .chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const p = presets[btn.dataset.preset];
+        sharpenEl.value = p.sharpen;
+        contrastEl.value = p.contrast;
+        brightnessEl.value = p.brightness;
+        saturationEl.value = p.saturation;
+        denoiseEl.value = p.denoise;
+        syncLabels();
+      });
+    });
+
+    function loadFile(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      if (originalUrl) URL.revokeObjectURL(originalUrl);
+      if (resultUrl) URL.revokeObjectURL(resultUrl);
+      resultBlob = null;
+      resultUrl = '';
+
+      originalUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        originalImage = img;
+        beforeImg.src = originalUrl;
+        afterImg.src = originalUrl;
+        emptyState.style.display = 'none';
+        compareWrapper.style.display = 'inline-block';
+        baSliderBar.style.display = 'flex';
+        processBtn.disabled = false;
+        downloadBtn.disabled = true;
+        shareBtn.disabled = true;
+        resetZoom();
+        setCompare(50);
+        resInfo.textContent = `Asli: ${img.naturalWidth} × ${img.naturalHeight} px`;
+      };
+      img.src = originalUrl;
+    }
+
+    fileInput.addEventListener('change', e => loadFile(e.target.files[0]));
+    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      loadFile(e.dataTransfer.files[0]);
+    });
+
+    function setCompare(val) {
+      compareRange.value = val;
+      afterLayer.style.clipPath = `inset(0 0 0 ${val}%)`;
+      dividerLine.style.left = val + '%';
+      dividerHandle.style.left = val + '%';
+    }
+    compareRange.addEventListener('input', e => setCompare(e.target.value));
+
+    function updateTransform() {
+      compareWrapper.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+      document.getElementById('zoomLabel').textContent = Math.round(zoom * 100) + '%';
+    }
+    function resetZoom() {
+      zoom = 1; panX = 0; panY = 0; updateTransform();
+    }
+    document.getElementById('zoomIn').addEventListener('click', () => { zoom = Math.min(4, zoom + 0.5); updateTransform(); });
+    document.getElementById('zoomOut').addEventListener('click', () => {
+      zoom = Math.max(1, zoom - 0.5);
+      if (zoom === 1) { panX = 0; panY = 0; }
+      updateTransform();
+    });
+    document.getElementById('zoomReset').addEventListener('click', resetZoom);
+
+    compareWrapper.addEventListener('pointerdown', e => {
+      if (zoom <= 1) return;
+      isDragging = true;
+      startX = e.clientX - panX;
+      startY = e.clientY - panY;
+      compareWrapper.setPointerCapture(e.pointerId);
+    });
+    compareWrapper.addEventListener('pointermove', e => {
+      if (!isDragging) return;
+      panX = e.clientX - startX;
+      panY = e.clientY - startY;
+      updateTransform();
+    });
+    compareWrapper.addEventListener('pointerup', () => { isDragging = false; });
+
+    function applyUnsharpMask(ctx, width, height, amount) {
+      if (amount <= 0) return;
+      const src = ctx.getImageData(0, 0, width, height);
+      const out = ctx.createImageData(width, height);
+      const s = src.data;
+      const d = out.data;
+      const k = amount * 1.4;
+
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const i = (y * width + x) * 4;
+          if (x === 0 || y === 0 || x === width - 1 || y === height - 1) {
+            d[i] = s[i]; d[i+1] = s[i+1]; d[i+2] = s[i+2]; d[i+3] = s[i+3];
+            continue;
+          }
+          const top = ((y - 1) * width + x) * 4;
+          const bottom = ((y + 1) * width + x) * 4;
+          const left = (y * width + (x - 1)) * 4;
+          const right = (y * width + (x + 1)) * 4;
+
+          for (let c = 0; c < 3; c++) {
+            const center = s[i + c];
+            const blur = (s[top + c] + s[bottom + c] + s[left + c] + s[right + c]) * 0.25;
+            const val = center + (center - blur) * k;
+            d[i + c] = Math.max(0, Math.min(255, val));
+          }
+          d[i + 3] = s[i + 3];
+        }
+      }
+      ctx.putImageData(out, 0, 0);
+    }
+
+    processBtn.addEventListener('click', () => {
+      if (!originalImage) return;
+      loadingOverlay.style.display = 'flex';
+      processBtn.disabled = true;
+
+      setTimeout(() => {
+        try {
+          const w0 = originalImage.naturalWidth;
+          const h0 = originalImage.naturalHeight;
+          let targetW, targetH;
+
+          if (selectedScale === '4k') {
+            const maxDim = 3840;
+            if (w0 >= h0) {
+              targetW = maxDim;
+              targetH = Math.round((h0 / w0) * maxDim);
+            } else {
+              targetH = maxDim;
+              targetW = Math.round((w0 / h0) * maxDim);
+            }
+          } else {
+            const factor = Number(selectedScale);
+            targetW = Math.min(4096, Math.round(w0 * factor));
+            targetH = Math.min(4096, Math.round(h0 * factor));
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+
+          const brightness = 100 + Number(brightnessEl.value);
+          const contrast = 100 + Number(contrastEl.value);
+          const saturation = 100 + Number(saturationEl.value);
+          const denoiseBlur = (Number(denoiseEl.value) / 100) * 0.65;
+
+          ctx.filter = `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%) blur(${denoiseBlur}px)`;
+          ctx.drawImage(originalImage, 0, 0, targetW, targetH);
+          ctx.filter = 'none';
+
+          applyUnsharpMask(ctx, targetW, targetH, Number(sharpenEl.value) / 100);
+
+          canvas.toBlob(blob => {
+            if (resultUrl) URL.revokeObjectURL(resultUrl);
+            resultBlob = blob;
+            resultUrl = URL.createObjectURL(blob);
+            afterImg.src = resultUrl;
+            downloadBtn.disabled = false;
+            shareBtn.disabled = false;
+            processBtn.disabled = false;
+            loadingOverlay.style.display = 'none';
+            resInfo.textContent = `Asli: ${w0} × ${h0} px  →  HD: ${targetW} × ${targetH} px`;
+          }, 'image/png', 1.0);
+        } catch (err) {
+          loadingOverlay.style.display = 'none';
+          processBtn.disabled = false;
+          alert('Terjadi kendala saat memproses gambar. Coba gunakan ukuran resolusi yang lebih kecil.');
+        }
+      }, 60);
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      if (!resultUrl) return;
+      const a = document.createElement('a');
+      a.href = resultUrl;
+      a.download = 'hd-4k-by-noval-azkia.png';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    });
+
+    shareBtn.addEventListener('click', async () => {
+      if (!resultBlob) return;
+      const file = new File([resultBlob], 'hd-4k-by-noval-azkia.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: 'Foto HD 4K - by Noval Azkia'
+          });
+        } catch (e) {}
+      } else {
+        downloadBtn.click();
+      }
+    });
+  </script>
+</body>
+</html>
